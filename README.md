@@ -1,4 +1,48 @@
-# bind-dns-primary-secondary-rocky9.0
-A hands-on project for deploying and configuring Primary and Secondary DNS servers using BIND on Rocky Linux 9.1
 
+# BIND DNS – Primary & Secondary on Rocky Linux
+
+A hands-on project for deploying and configuring Primary and Secondary DNS servers using BIND on Rocky Linux.
+
+## Project Overview
+
+This project demonstrates the deployment and configuration of a DNS infrastructure using BIND on Rocky Linux.
+
+The lab consists of two DNS servers:
+
+- **NS1:** Primary DNS Server
+- **NS2:** Secondary DNS Server
+
+The main objective is to configure DNS zones, implement zone transfers, and verify DNS resolution between the two servers.
+
+## Lab Environment
+
+| Component | Details |
+|---|---|
+| Operating System | Rocky Linux |
+| DNS Software | BIND |
+| Virtualization | VirtualBox |
+| Network | 192.168.56.0/24 |
+
+## Network Topology
+
+| Hostname | Role | IP Address |
+|---|---|---|
+| NS1 | Primary DNS | 192.168.56.110/24 |
+| NS2 | Secondary DNS | 192.168.56.111/24 |
+
+Both DNS servers are configured within the same private network.
+
+## Project Objectives
+
+- Install and configure BIND DNS.
+- Configure a Primary DNS server.
+- Configure a Secondary DNS server.
+- Create and manage DNS zones.
+- Configure DNS zone transfers.
+- Verify DNS resolution and synchronization.
+- Troubleshoot DNS service and connectivity issues.
+
+## Project Status
+
+In Progress 🚧
 
