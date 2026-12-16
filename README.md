@@ -41,6 +41,28 @@ Both DNS servers are configured within the same private network.
 - Configure DNS zone transfers.
 - Verify DNS resolution and synchronization.
 - Troubleshoot DNS service and connectivity issues.
+-
+## DNS Domain & Host Configuration
+
+The lab uses the following internal DNS domain:
+
+**Domain:** `mcloud.local`
+
+### DNS Servers
+
+| Hostname | Role | IP Address |
+|---|---|---|
+| ns1.mcloud.local | Primary DNS | 192.168.56.110 |
+| ns2.mcloud.local | Secondary DNS | 192.168.56.111 |
+
+### DNS Records
+
+The DNS zone will contain the following records:
+
+- `ns1.mcloud.local` → 192.168.56.110
+- `ns2.mcloud.local` → 192.168.56.111
+- Primary and Secondary Name Server (NS) records for `mcloud.local`
+
 
 ## Project Status
 
