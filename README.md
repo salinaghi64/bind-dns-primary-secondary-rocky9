@@ -1,360 +1,226 @@
 # Linux DNS Server – Primary & Secondary DNS Configuration
 
+A practical DNS infrastructure project built with **BIND on Rocky Linux 9**, implementing Primary and Secondary authoritative DNS servers for the `mcloud.local` domain.
+
+The project demonstrates DNS server installation, Forward Zone configuration, Primary/Secondary architecture, zone synchronization, and DNS validation.
+
 ## Project Overview
 
-This project demonstrates the deployment and configuration of a Primary and Secondary DNS infrastructure using **BIND (Berkeley Internet Name Domain)** on **Rocky Linux 9**.
+This lab contains two authoritative DNS servers:
 
-The main objective is to build a functional DNS environment, configure DNS zones, enable automatic zone transfers, and verify synchronization between two DNS servers.
+- **NS1:** Primary DNS server
+- **NS2:** Secondary DNS server
 
-The lab is designed as a practical Linux System Administration project, focusing on DNS services, server configuration, troubleshooting, and infrastructure management.
-
-## Project Objectives
-
-- Install and configure BIND DNS Server on Rocky Linux 9.
-- Deploy a Primary DNS server.
-- Deploy a Secondary DNS server.
-- Configure Forward DNS zones.
-- Configure DNS zone transfers between servers.
-- Understand and test SOA Serial Number management.
-- Configure DNS NOTIFY for automatic zone synchronization.
-- Verify DNS resolution and zone synchronization.
-- Document configuration steps and troubleshooting procedures.
+Both servers provide authoritative DNS responses for the `mcloud.local` domain.
 
 ## Lab Environment
 
-| Component | Configuration |
-|---|---|
-| Operating System | Rocky Linux 9 |
-| DNS Software | BIND |
-| DNS Utility Package | bind-utils |
-| Virtualization | Oracle VirtualBox |
-| Network Type | Host-Only Network |
-| Network Address | 192.168.56.0/24 |
-| Primary DNS Server | NS1 |
-| Secondary DNS Server | NS2 |
-| DNS Domain | mcloud.local |
+| Component | Primary DNS (NS1) | Secondary DNS (NS2) |
+|---|---|---|
+| Operating System | Rocky Linux 9 | Rocky Linux 9 |
+| DNS Software | BIND | BIND |
+| Server Role | Primary | Secondary |
+| IP Address | `192.168.56.110` | `192.168.56.111` |
+| DNS Port | 53 | 53 |
+
+**Domain:** `mcloud.local`  
+**Network:** `192.168.56.0/24`  
+**Virtualization:** VirtualBox
 
 ## Network Architecture
 
-The lab consists of two Rocky Linux virtual machines operating on the same Host-Only network.
-
-| Hostname | Role | IP Address |
-|---|---|---|
-| ns1.mcloud.local | Primary DNS Server | 192.168.56.110 |
-| ns2.mcloud.local | Secondary DNS Server | 192.168.56.111 |
-
-### DNS Infrastructure
-
 ```text
-                  Host-Only Network
-                   192.168.56.0/24
-                          |
-              +-----------+-----------+
-              |                       |
-       +------+-------+        +------+-------+
-       |     NS1      |        |     NS2      |
-       |   Primary    |        |  Secondary   |
-       |              |        |              |
-       | 192.168.56.110|        | 192.168.56.111|
-       |              |        |              |
-       | BIND / named |        | BIND / named |
-       +------+-------+        +------+-------+
-              |                       ^
-              |                       |
-              +---- Zone Transfer ----+
-                   DNS NOTIFY
+                 DNS Clients
+                      |
+               192.168.56.0/24
+                      |
+          +-----------+-----------+
+          |                       |
+          v                       v
+   +-------------+         +-------------+
+   |    NS1      |         |     NS2     |
+   |   Primary   |         |  Secondary  |
+   |             |         |             |
+   | 192.168.56.110       | 192.168.56.111
+   +-------------+         +-------------+
+          |                       ^
+          |                       |
+          +---- Zone Transfer ----+
 ```
 
-## Planned DNS Records
+## DNS Records
 
-The following DNS records are configured or planned for the `mcloud.local` zone.
+The Forward DNS zone contains the following records:
 
 | Hostname | Record Type | IP Address |
 |---|---|---|
-| ns1.mcloud.local | A | 192.168.56.110 |
-| ns2.mcloud.local | A | 192.168.56.111 |
-
-Additional host records can be added as the lab progresses.
+| `ns1.mcloud.local` | A | `192.168.56.110` |
+| `ns2.mcloud.local` | A | `192.168.56.111` |
+| `www.mcloud.local` | A | `192.168.56.168` |
+| `ftp.mcloud.local` | A | `192.168.56.200` |
 
 ## Project Structure
 
-The project documentation is organized around the following areas:
-
 ```text
-linux-dns-server/
-│
-├── README.md
-│
+.
 ├── configs/
-│   ├── named.conf
-│   ├── db.mcloud.local
-│   └── db.192.168.56
+│   ├── primary/
+│   │   ├── named.conf
+│   │   ├── db.mcloud.local
+│   │   └── README.md
+│   │
+│   └── secondary/
+│       ├── named.conf
+│       └── README.md
+│
+├── docs/
+│   ├── installation.md
+│   ├── primary-validation.md
+│   └── secondary-validation.md
 │
 ├── screenshots/
-│   ├── primary-dns/
-│   ├── secondary-dns/
+│   ├── primary/
+│   ├── secondary/
 │   └── testing/
 │
-└── docs/
-    ├── installation.md
-    ├── configuration.md
-    ├── testing.md
-    └── troubleshooting.md
+└── README.md
 ```
 
-*Note: This is the planned documentation structure. Configuration files and screenshots will be added as the project progresses.*
+## Implementation Details
 
-## Project Status
+### Primary DNS (NS1)
 
-| Task | Status |
-|---|---|
-| Rocky Linux 9 installation on both servers | Completed |
-| BIND installation on NS1 | Completed |
-| BIND installation on NS2 | Completed |
-| Primary DNS configuration | Completed |
-| Secondary DNS configuration | Completed |
-| Forward DNS zone configuration | Completed |
-| Zone transfer configuration | Completed |
-| DNS NOTIFY configuration | Configured |
-| SOA Serial Number update testing | Completed |
-| Automatic zone synchronization testing | Completed |
-| Reverse DNS configuration and testing | Pending |
-| TSIG-secured zone transfers | Pending |
+- BIND installation and configuration
+- Primary Forward Zone creation
+- DNS record management
+- Zone transfer permission for NS2
+- DNS service validation
 
+Configuration files:
 
-## Primary DNS Server – NS1
+- `configs/primary/named.conf`
+- `configs/primary/db.mcloud.local`
 
-The Primary DNS server is responsible for maintaining the original DNS zone data.
+### Secondary DNS (NS2)
 
-**Server details:**
+- Secondary DNS configuration
+- Zone data synchronization from NS1
+- Authoritative DNS response validation
+- Zone status verification
 
-- Hostname: `ns1.mcloud.local`
-- IP Address: `192.168.56.110`
-- Operating System: Rocky Linux 9
-- BIND Service: `named`
-- DNS Zone: `mcloud.local`
+Configuration file:
 
-### Primary DNS Configuration
+- `configs/secondary/named.conf`
 
-The main BIND configuration file is:
+## Validation and Testing
 
-```bash
-/etc/named.conf
-```
+The following commands were used to validate the DNS infrastructure.
 
-The Primary DNS zone declaration:
-
-```conf
-zone "mcloud.local" IN {
-    type master;
-    file "/var/named/zones/db.mcloud.local";
-    allow-transfer { 192.168.56.111; };
-    also-notify { 192.168.56.111; };
-};
-```
-
-The configuration allows the Secondary DNS server to request zone transfers and receives notifications when the zone is updated.
-
-### Forward Zone File
-
-Zone file location:
-
-```bash
-/var/named/zones/db.mcloud.local
-```
-
-Example zone records:
-
-```dns
-$TTL 3H
-@ IN SOA ns1.mcloud.local. support.mcloud.local. (
-    2026121702 ; Serial
-    1D         ; Refresh
-    1H         ; Retry
-    1W         ; Expire
-    3H         ; Minimum
-)
-
-@   IN NS ns1.mcloud.local.
-@   IN NS ns2.mcloud.local.
-
-ns1 IN A 192.168.56.110
-ns2 IN A 192.168.56.111
-```
-
-*Important: The Serial Number above is an example. The actual zone file must use the current serial number configured on NS1.*
-
-## Secondary DNS Server – NS2
-
-The Secondary DNS server maintains a replicated copy of the Primary DNS zone.
-
-**Server details:**
-
-- Hostname: `ns2.mcloud.local`
-- IP Address: `192.168.56.111`
-- Operating System: Rocky Linux 9
-- BIND Service: `named`
-- DNS Zone: `mcloud.local`
-
-### Secondary DNS Configuration
-
-The Secondary DNS zone declaration:
-
-```conf
-zone "mcloud.local" IN {
-    type secondary;
-    primaries { 192.168.56.110; };
-    file "slaves/db.mcloud.local";
-};
-```
-
-The Secondary server obtains its zone data from NS1 through DNS zone transfers.
-
-Unlike the Primary server, the Secondary server does not require manual editing of the replicated zone file.
-
-## DNS Zone Transfer and Synchronization
-
-DNS zone transfers allow the Secondary DNS server to receive DNS records from the Primary server.
-
-Two common transfer mechanisms are:
-
-- **AXFR:** Transfers the complete DNS zone.
-- **IXFR:** Transfers only the changes when supported and available.
-
-### DNS NOTIFY
-
-DNS NOTIFY allows the Primary DNS server to notify the Secondary server when zone data changes.
-
-This helps the Secondary server detect updates without waiting for the regular refresh interval.
-
-### SOA Serial Number
-
-The SOA Serial Number identifies the version of a DNS zone.
-
-Whenever DNS records are modified on the Primary server, the Serial Number must be increased.
-
-The Secondary server compares the serial number and determines whether it needs to transfer an updated version of the zone.
-
-## Practical Zone Synchronization Test
-
-A practical synchronization test was performed to verify communication between NS1 and NS2.
-
-### Test Procedure
-
-1. Modify an existing DNS record on NS1.
-2. Increase the SOA Serial Number.
-3. Validate the zone file.
-4. Reload the BIND service.
-5. Check the zone status on NS2.
-6. Query the updated DNS record directly from NS2.
-
-### Configuration Validation
+**BIND configuration validation:**
 
 ```bash
 named-checkconf
 ```
 
-Validate the forward zone:
+**Forward Zone validation:**
 
 ```bash
 named-checkzone mcloud.local /var/named/zones/db.mcloud.local
 ```
 
-Reload BIND:
-
-```bash
-rndc reload
-```
-
-### Check Zone Status on NS2
+**Primary DNS status:**
 
 ```bash
 rndc zonestatus mcloud.local
 ```
 
-### Query the Secondary DNS Server
+**Secondary DNS status:**
 
 ```bash
-dig @192.168.56.111 ftp.mcloud.local A +norecurse
+rndc zonestatus mcloud.local
 ```
 
-### Test Result
-
-The FTP DNS record was modified on the Primary DNS server, and the SOA Serial Number was increased.
-
-The updated record was successfully received by the Secondary DNS server without manually modifying its zone file.
-
-**Result:** Automatic Primary-to-Secondary DNS zone synchronization was successfully tested.
-
-## DNS Testing and Validation
-
-The following commands are used to verify DNS service availability and zone functionality.
-
-### Check BIND Service
+**DNS resolution through NS1:**
 
 ```bash
-systemctl status named
+dig @192.168.56.110 www.mcloud.local A +norecurse
 ```
 
-### Check DNS Listening Ports
+**DNS resolution through NS2:**
 
 ```bash
-ss -tulnp | grep :53
+dig @192.168.56.111 www.mcloud.local A +norecurse
 ```
 
-### Test DNS Resolution on NS1
+### Verified Results
 
-```bash
-dig @192.168.56.110 ns1.mcloud.local A
-```
+| Validation | NS1 | NS2 |
+|---|---|---|
+| Zone loaded | Passed | Passed |
+| Zone role | Primary | Secondary |
+| Zone serial | `2026121703` | `2026121703` |
+| DNS response | `NOERROR` | `NOERROR` |
+| Authoritative response | `aa` | `aa` |
+| `www` resolution | `192.168.56.168` | `192.168.56.168` |
 
-### Test DNS Resolution on NS2
+Both servers successfully returned authoritative responses for `www.mcloud.local`.
 
-```bash
-dig @192.168.56.111 ns2.mcloud.local A
-```
+## Screenshots
 
-### Check SOA Record
+Validation screenshots are organized by server and test category.
 
-```bash
-dig @192.168.56.110 mcloud.local SOA
-```
+### Primary DNS
 
-### Check DNS Response
+- `screenshots/primary/primary-zone-validation.png`
+- `screenshots/primary/primary-zone-status.png`
+- `screenshots/primary/primary-dns-resolution.png`
 
-```bash
-dig @192.168.56.111 ftp.mcloud.local A
-```
+### Secondary DNS
 
-## Troubleshooting
+Secondary validation screenshots can be added to:
 
-The following tools and commands are useful for diagnosing BIND and DNS problems.
+- `screenshots/secondary/`
 
-### Check BIND Configuration
+### Testing
 
-```bash
-named-checkconf
-```
+Additional test evidence can be added to:
 
-### Validate DNS Zone Files
+- `screenshots/testing/`
 
-```bash
-named-checkzone mcloud.local /var/named/zones/db.mcloud.local
-```
+## Documentation
 
-### Check BIND Logs
+| Document | Description |
+|---|---|
+| [Installation Guide](docs/installation.md) | BIND installation and initial configuration |
+| [Primary Validation](docs/primary-validation.md) | NS1 validation results |
+| [Secondary Validation](docs/secondary-validation.md) | NS2 validation results |
 
-```bash
-journalctl -u named -n 50 --no-pager
-```
+## Skills Demonstrated
 
-### Monitor DNS Traffic
+- Linux System Administration
+- Rocky Linux 9
+- BIND DNS Server
+- Primary and Secondary DNS
+- Forward DNS Zone Management
+- DNS Resource Records
+- DNS Zone Transfer Configuration
+- DNS Troubleshooting
+- Linux Service Management
+- Network Fundamentals
 
-```bash
-tcpdump -ni any port 53
-```
+## Project Scope
 
-### Check DNS Service Status
+This project focuses on **Forward DNS** using BIND in an isolated lab environment.
 
-```bash
-system
+The `.local` domain is used for laboratory purposes. It is reserved for Multicast DNS and is not recommended for production DNS naming.
+
+## Future Improvements
+
+- Secure DNS Zone Transfers using TSIG
+- Automated DNS validation
+- Monitoring and logging
+- Additional DNS troubleshooting scenarios
+
+## Author
+
+Linux System Administration and Network Infrastructure Lab
