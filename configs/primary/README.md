@@ -16,22 +16,30 @@
 |---|---|
 | `named.conf` | Main BIND configuration |
 | `db.mcloud.local` | Forward DNS zone file |
-| `db.192.168.56` | Reverse DNS zone file |
 
-## Responsibilities
+## Forward DNS Zone
 
-The Primary DNS server is responsible for:
+- Zone Name: `mcloud.local`
+- Zone Type: Primary (Master)
+- Zone File: `/var/named/zones/db.mcloud.local`
+- Secondary DNS: `192.168.56.111`
 
-- Hosting the original DNS zone data.
+## DNS Records
+
+| Hostname | Record Type | Address |
+|---|---|---|
+| ns1.mcloud.local | A | 192.168.56.110 |
+| ns2.mcloud.local | A | 192.168.56.111 |
+| www.mcloud.local | A | 192.168.56.168 |
+| ftp.mcloud.local | A | 192.168.56.200 |
+
+## Primary DNS Responsibilities
+
+- Hosting the original Forward DNS zone.
 - Managing DNS resource records.
 - Maintaining the SOA Serial Number.
 - Allowing authorized zone transfers to NS2.
 - Sending DNS NOTIFY messages to the Secondary server.
-
-## Zone Information
-
-- Forward Zone: `mcloud.local`
-- Reverse Zone: `56.168.192.in-addr.arpa`
 
 ## Validation Commands
 
@@ -44,4 +52,6 @@ rndc zonestatus mcloud.local
 
 ## Notes
 
-The configuration files in this directory represent the Primary DNS server configuration used in the Rocky Linux 9 lab.
+This directory contains the configuration examples for the Primary DNS server used in the Rocky Linux 9 DNS lab.
+
+Only Forward DNS is included in this project.
