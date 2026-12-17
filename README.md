@@ -120,7 +120,7 @@ linux-dns-server/
 | Automatic zone synchronization testing | Completed |
 | Reverse DNS configuration and testing | Pending |
 | TSIG-secured zone transfers | Pending |
-| Final documentation and screenshots | In Progress |
+
 
 ## Primary DNS Server – NS1
 
