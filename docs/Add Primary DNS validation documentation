@@ -1,0 +1,88 @@
+# Primary DNS Validation
+
+## 1. Configuration Validation
+
+Command:
+
+```bash
+named-checkconf
+```
+
+Result: No output or errors. The BIND configuration syntax is valid.
+
+## 2. Forward Zone Validation
+
+Command:
+
+```bash
+named-checkzone mcloud.local /var/named/zones/db.mcloud.local
+```
+
+Observed output:
+
+```text
+zone mcloud.local/IN: loaded serial 2026121703
+OK
+```
+
+Result: The Forward DNS zone file is valid.
+
+## 3. Zone Status Validation
+
+Command:
+
+```bash
+rndc zonestatus mcloud.local
+```
+
+Observed output:
+
+```text
+name: mcloud.local
+type: primary
+files: /var/named/zones/db.mcloud.local
+serial: 2026121703
+nodes: 5
+secure: no
+dynamic: no
+reconfigurable via modzone: no
+```
+
+Result: The zone is successfully loaded as a Primary DNS zone.
+
+## 4. DNS Resolution Test
+
+Command:
+
+```bash
+dig @192.168.56.110 www.mcloud.local A +norecurse
+```
+
+Observed result:
+
+```text
+status: NOERROR
+flags: qr aa
+
+www.mcloud.local. 10800 IN A 192.168.56.168
+```
+
+Result: NS1 successfully resolved the requested hostname and returned an authoritative response.
+
+## 5. Validation Summary
+
+| Test | Result |
+|---|---|
+| BIND configuration syntax | Passed |
+| Forward zone validation | Passed |
+| Zone type | Primary |
+| Zone serial | 2026121703 |
+| DNS response | NOERROR |
+| Authoritative flag | aa |
+| www A record | 192.168.56.168 |
+
+## 6. Conclusion
+
+The Primary DNS server (NS1) successfully passed configuration, zone validation, and DNS resolution tests.
+
+The `mcloud.local` Forward DNS zone is operational on Rocky Linux 9 using BIND.
